@@ -1,0 +1,8 @@
+build/
+*.exe
+*.o
+*.obj
+*.pdb
+
+# Third-party benchmark baselines (clone separately to run benchmarks)
+benchmarks/third_party/
