@@ -34,7 +34,7 @@ build/crum_wrap.o: benchmarks/crum_wrap.c
 
 build/bench$(EXE): benchmarks/bench.cpp build/crum_wrap.o
 	@$(MKDIR)
-	$(CXX) $(CXXFLAGS) -Iinclude -I$(TP) -I$(TP)/highway -I$(TP)/x86-simd-sort/src \
+	$(CXX) $(CXXFLAGS) -Iinclude -I$(TP) -I$(TP)/pdqsort -I$(TP)/ska_sort -I$(TP)/highway -I$(TP)/x86-simd-sort/src \
 		benchmarks/bench.cpp build/crum_wrap.o $(HWY_SRCS) $(LIBS) -o $@
 
 run: all

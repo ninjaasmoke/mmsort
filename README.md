@@ -125,4 +125,4 @@ make run              # Linux / macOS
 mingw32-make run      # Windows (LLVM-MinGW)
 ```
 
-To reproduce the full comparison table from a fresh clone, drop the third-party baselines (`pdqsort.h`, `ska_sort.hpp`, `crumsort`, `highway`, `x86-simd-sort`) into `benchmarks/third_party/`.
+Clone with `--recursive` (or run `git submodule update --init --recursive`) to pull the third-party benchmark baselines (`pdqsort`, `ska_sort`, `crumsort`, `highway`, `x86-simd-sort`). On CPUs without AVX-512, AVX-512 entries are skipped automatically.

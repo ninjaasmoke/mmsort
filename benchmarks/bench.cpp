@@ -24,13 +24,19 @@
 #include "pdqsort.h"
 #define VQSORT_ONLY_STATIC 1
 #include "hwy/contrib/sort/vqsort-inl.h"
-#include "x86simdsort-static-incl.h"
 
 #include "mmsort/mmsort.hpp"
-#include "mmsort/mmsort_avx512.hpp"
 #include "mmsort/mmsort_scalar_v1.hpp"
-#include "mmsort/mmsort_copy_avx512.hpp"
 #include "mmsort/mmsort_copy.hpp"
+
+#if defined(__AVX512F__) && defined(__AVX512BW__) && defined(__AVX512DQ__)
+#define MMSORT_HAS_AVX512 1
+#include "x86simdsort-static-incl.h"
+#include "mmsort/mmsort_avx512.hpp"
+#include "mmsort/mmsort_copy_avx512.hpp"
+#else
+#define MMSORT_HAS_AVX512 0
+#endif
 
 extern "C" void CrumSortInt32(int* data, size_t n);
 
@@ -88,20 +94,22 @@ static void MmSortScalarInPlace(int* data, size_t n)
     mmsort::sort(data, n);
 }
 
-static void MmSortAvx512InPlace(int* data, size_t n)
-{
-    mmsort::sort_avx512(data, n);
-}
-
 static void VqSortInPlace(int* data, size_t n)
 {
     hwy::HWY_NAMESPACE::VQSortStatic(data, n, hwy::SortAscending{});
+}
+
+#if MMSORT_HAS_AVX512
+static void MmSortAvx512InPlace(int* data, size_t n)
+{
+    mmsort::sort_avx512(data, n);
 }
 
 static void X86SimdSortInPlace(int* data, size_t n)
 {
     x86simdsortStatic::qsort(data, n);
 }
+#endif
 
 static void SkaSortInPlace(int* data, size_t n)
 {
@@ -334,11 +342,17 @@ int main()
     PinToCore0();
 
     std::vector<InPlaceAlgo> inPlaceAlgos{
+#if MMSORT_HAS_AVX512
         {"mmsort (AVX-512)", MmSortAvx512InPlace},
+#endif
         {"mmsort (scalar)", MmSortScalarInPlace},
         {"mmsort (scalar v1)", MinMaxScalarInPlaceSort},
+#if MMSORT_HAS_AVX512
         {"vqsort (AVX-512)", VqSortInPlace},
         {"x86-simd-sort (AVX512)", X86SimdSortInPlace},
+#else
+        {"vqsort (SIMD)", VqSortInPlace},
+#endif
         {"ska_sort (in-place)", SkaSortInPlace},
         {"crumsort (ILP qsort)", CrumSortInPlace},
         {"pdqsort_branchless", PdqSortInPlace},
@@ -346,7 +360,9 @@ int main()
     };
 
     std::vector<CopyAlgo> copyAlgos{
+#if MMSORT_HAS_AVX512
         {"mmsort_copy (AVX-512)", MinMaxSimdMsd},
+#endif
         {"mmsort_copy (scalar)", MinMaxAdaptiveSort},
         {"ska_sort_copy", SkaSortCopyVec},
     };

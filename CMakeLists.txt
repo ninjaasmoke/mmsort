@@ -24,6 +24,8 @@ if(MMSORT_BUILD_BENCHMARKS AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/benchmarks/th
     target_link_libraries(mmsort_bench PRIVATE mmsort)
     target_include_directories(mmsort_bench PRIVATE
         "${TP}"
+        "${TP}/pdqsort"
+        "${TP}/ska_sort"
         "${TP}/crumsort/src"
         "${TP}/highway"
         "${TP}/x86-simd-sort/src"
